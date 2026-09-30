@@ -1,0 +1,10 @@
+aws_region                 = "eu-west-1"
+expected_account_id        = "578336503608"
+project                    = "bankingops-aws"
+environment                = "dev"
+owner                      = "elton"
+cost_center                = "technical-test"
+github_repository          = "mboumela-elton/BankingOpsAWS-IaC"
+github_branches            = ["master", "develop"]
+terraform_plan_role_name   = "BankingOpsAWS-IaC-Plan"
+terraform_state_bucket_arn = "arn:aws:s3:::REPLACE_WITH_TERRAFORM_STATE_BUCKET"
