@@ -1,0 +1,89 @@
+name: Terraform plan
+
+on:
+  pull_request:
+  push:
+    branches:
+      - master
+      - develop
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: terraform-plan-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TF_IN_AUTOMATION: true
+  TF_INPUT: false
+  AWS_REGION: eu-west-1
+  TF_VAR_aws_region: eu-west-1
+  TF_VAR_expected_account_id: "578336503608"
+  TF_VAR_terraform_state_bucket_arn: arn:aws:s3:::bankingops-aws-iac-tfstate-578336503608
+  TF_VAR_github_repository: mboumela-elton/BankingOpsAWS-IaC
+
+jobs:
+  plan:
+    name: Terraform plan
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.10.5
+
+      - name: Configure AWS credentials with OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_TERRAFORM_PLAN_ROLE_ARN }}
+          aws-region: eu-west-1
+          role-session-name: github-terraform-plan
+
+      - name: Verify AWS identity
+        run: aws sts get-caller-identity
+
+      - name: Terraform format
+        run: terraform fmt -check -recursive
+
+      - name: Terraform init
+        run: |
+          terraform init -reconfigure \
+            -backend-config="bucket=bankingops-aws-iac-tfstate-578336503608" \
+            -backend-config="key=foundation/terraform.tfstate" \
+            -backend-config="region=eu-west-1" \
+            -backend-config="use_lockfile=true" \
+            -backend-config="encrypt=true"
+
+      - name: Terraform validate
+        run: terraform validate
+
+      - name: Terraform plan
+        run: terraform plan -out=terraform.tfplan
+
+      - name: Terraform plan summary
+        run: terraform show -no-color terraform.tfplan > terraform-plan.txt
+
+      - name: Publish plan summary
+        run: |
+          {
+            echo '### Terraform plan'
+            echo
+            echo '```text'
+            cat terraform-plan.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload plan artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: terraform-plan-${{ github.run_id }}
+          path: terraform-plan.txt
+          retention-days: 3

@@ -10,7 +10,10 @@ locals {
     BudgetState        = "active"
   }
 
-  github_subjects = [
-    for branch in var.github_branches : "repo:${var.github_repository}:ref:refs/heads/${branch}"
-  ]
+  github_subjects = concat(
+    [
+      for branch in var.github_branches : "repo:${var.github_repository}:ref:refs/heads/${branch}"
+    ],
+    ["repo:${var.github_repository}:pull_request"]
+  )
 }
