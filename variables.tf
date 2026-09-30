@@ -40,6 +40,18 @@ variable "github_repository" {
   default     = "mboumela-elton/BankingOpsAWS-IaC"
 }
 
+variable "github_owner_id" {
+  description = "Numeric GitHub owner ID included in the OIDC subject claim."
+  type        = string
+  default     = "118753928"
+}
+
+variable "github_repository_id" {
+  description = "Numeric GitHub repository ID included in the OIDC subject claim."
+  type        = string
+  default     = "1398135867"
+}
+
 variable "github_branches" {
   description = "Branches allowed to assume the Terraform plan role."
   type        = set(string)

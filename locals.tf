@@ -12,8 +12,8 @@ locals {
 
   github_subjects = concat(
     [
-      for branch in var.github_branches : "repo:${var.github_repository}:ref:refs/heads/${branch}"
+      for branch in var.github_branches : "repo:${split("/", var.github_repository)[0]}@${var.github_owner_id}/${split("/", var.github_repository)[1]}@${var.github_repository_id}:ref:refs/heads/${branch}"
     ],
-    ["repo:${var.github_repository}:pull_request"]
+    ["repo:${split("/", var.github_repository)[0]}@${var.github_owner_id}/${split("/", var.github_repository)[1]}@${var.github_repository_id}:pull_request"]
   )
 }
